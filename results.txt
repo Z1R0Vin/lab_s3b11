@@ -1,0 +1,204 @@
+S3B11. СУБД. Язык SQL. Вариант 10 «Книгопечатание».
+Фактические команды и результаты работы SQLite в каталоге lab_s3b11.
+В таблице используются вымышленные учебные данные.
+
+$ sqlite3 --version
+3.51.0 2025-06-12 13:14:41 f0ca7bba1c5e232e5d279fad6338121ab55af0c8c68c84cdfb18ba5114dcaapl (64-bit)
+
+Пункты 2–12. Создание базы books.db и работа с таблицей.
+$ sqlite3 -bail -header -column -echo books.db < lab.sql
+CREATE TABLE books (
+    id INTEGER PRIMARY KEY,
+    title TEXT NOT NULL,
+    publisher TEXT NOT NULL,
+    pages INTEGER NOT NULL,
+    circulation INTEGER NOT NULL
+);
+
+INSERT INTO books (id, title, publisher, pages, circulation) VALUES
+    (1, 'Основы типографики', 'Шрифт', 176, 1200),
+    (2, 'История печати', 'Литера', 240, 1800),
+    (3, 'Дизайн книги', 'Абзац', 208, 900),
+    (4, 'Бумага и краска', 'Печатный дом', 144, 1500),
+    (5, 'Редакторская практика', 'Фолиант', 320, 400),
+    (6, 'Технология переплёта', 'Книжная мастерская', 96, 2000);
+
+SELECT * FROM books;
+id  title                  publisher           pages  circulation
+--  ---------------------  ------------------  -----  -----------
+1   Основы типографики     Шрифт               176    1200       
+2   История печати         Литера              240    1800       
+3   Дизайн книги           Абзац               208    900        
+4   Бумага и краска        Печатный дом        144    1500       
+5   Редакторская практика  Фолиант             320    400        
+6   Технология переплёта   Книжная мастерская  96     2000       
+
+SELECT id, title, publisher, pages, circulation FROM books;
+id  title                  publisher           pages  circulation
+--  ---------------------  ------------------  -----  -----------
+1   Основы типографики     Шрифт               176    1200       
+2   История печати         Литера              240    1800       
+3   Дизайн книги           Абзац               208    900        
+4   Бумага и краска        Печатный дом        144    1500       
+5   Редакторская практика  Фолиант             320    400        
+6   Технология переплёта   Книжная мастерская  96     2000       
+
+SELECT * FROM books ORDER BY pages ASC;
+id  title                  publisher           pages  circulation
+--  ---------------------  ------------------  -----  -----------
+6   Технология переплёта   Книжная мастерская  96     2000       
+4   Бумага и краска        Печатный дом        144    1500       
+1   Основы типографики     Шрифт               176    1200       
+3   Дизайн книги           Абзац               208    900        
+2   История печати         Литера              240    1800       
+5   Редакторская практика  Фолиант             320    400        
+SELECT * FROM books ORDER BY pages DESC;
+id  title                  publisher           pages  circulation
+--  ---------------------  ------------------  -----  -----------
+5   Редакторская практика  Фолиант             320    400        
+2   История печати         Литера              240    1800       
+3   Дизайн книги           Абзац               208    900        
+1   Основы типографики     Шрифт               176    1200       
+4   Бумага и краска        Печатный дом        144    1500       
+6   Технология переплёта   Книжная мастерская  96     2000       
+
+SELECT * FROM books WHERE pages >= 200;
+id  title                  publisher  pages  circulation
+--  ---------------------  ---------  -----  -----------
+2   История печати         Литера     240    1800       
+3   Дизайн книги           Абзац      208    900        
+5   Редакторская практика  Фолиант    320    400        
+
+SELECT * FROM books WHERE pages >= 200 AND circulation >= 1000;
+id  title           publisher  pages  circulation
+--  --------------  ---------  -----  -----------
+2   История печати  Литера     240    1800       
+
+INSERT INTO books (id, title, publisher, pages, circulation)
+VALUES (7, 'Цветная печать', 'Цветографика', 260, 1100);
+SELECT * FROM books WHERE id = 7;
+id  title           publisher     pages  circulation
+--  --------------  ------------  -----  -----------
+7   Цветная печать  Цветографика  260    1100       
+
+UPDATE books SET publisher = 'Литера' WHERE id = 4;
+SELECT * FROM books WHERE publisher = 'Литера';
+id  title            publisher  pages  circulation
+--  ---------------  ---------  -----  -----------
+2   История печати   Литера     240    1800       
+4   Бумага и краска  Литера     144    1500       
+
+SELECT COUNT(DISTINCT publisher) AS unique_publishers FROM books;
+unique_publishers
+-----------------
+6                
+SELECT COUNT(*) AS litera_count FROM books WHERE publisher = 'Литера';
+litera_count
+------------
+2           
+
+SELECT COUNT(*) AS count_before FROM books;
+count_before
+------------
+7           
+DELETE FROM books WHERE id = 7;
+SELECT COUNT(*) AS count_after FROM books;
+count_after
+-----------
+6          
+
+$ sqlite3 books.db .tables
+books
+
+$ sqlite3 books.db ".schema books"
+CREATE TABLE books (
+    id INTEGER PRIMARY KEY,
+    title TEXT NOT NULL,
+    publisher TEXT NOT NULL,
+    pages INTEGER NOT NULL,
+    circulation INTEGER NOT NULL
+);
+
+Пункт 13. Завершение SQLite, поиск файла, определение размера и чтение содержимого.
+$ sqlite3 books.db .quit
+
+$ ls -l books.db
+-rw-r--r--@ 1 user  staff  8192 Dec 23 01:54 books.db
+
+$ wc -c books.db
+    8192 books.db
+
+$ file books.db
+books.db: SQLite 3.x database, last written using SQLite version 3051000, unused bytes 12, file counter 5, database pages 2, cookie 0x1, schema 4, UTF-8, version-valid-for 5
+
+$ sqlite3 books.db .dump
+PRAGMA foreign_keys=OFF;
+BEGIN TRANSACTION;
+CREATE TABLE books (
+    id INTEGER PRIMARY KEY,
+    title TEXT NOT NULL,
+    publisher TEXT NOT NULL,
+    pages INTEGER NOT NULL,
+    circulation INTEGER NOT NULL
+);
+INSERT INTO books VALUES(1,'Основы типографики','Шрифт',176,1200);
+INSERT INTO books VALUES(2,'История печати','Литера',240,1800);
+INSERT INTO books VALUES(3,'Дизайн книги','Абзац',208,900);
+INSERT INTO books VALUES(4,'Бумага и краска','Литера',144,1500);
+INSERT INTO books VALUES(5,'Редакторская практика','Фолиант',320,400);
+INSERT INTO books VALUES(6,'Технология переплёта','Книжная мастерская',96,2000);
+COMMIT;
+
+Пункт 15. Повторное открытие базы и дополнение до десяти записей.
+$ sqlite3 -bail -header -column -echo books.db < supplement.sql
+INSERT INTO books (id, title, publisher, pages, circulation) VALUES
+    (8, 'Редактура текста', 'Абзац', 192, 1300),
+    (9, 'Иллюстрация и вёрстка', 'Шрифт', 224, 800),
+    (10, 'Издательский процесс', 'Фолиант', 288, 1600),
+    (11, 'Цифровая полиграфия', 'Литера', 256, 1000);
+
+SELECT COUNT(*) AS total_books FROM books;
+total_books
+-----------
+10         
+SELECT * FROM books ORDER BY id;
+id  title                  publisher           pages  circulation
+--  ---------------------  ------------------  -----  -----------
+1   Основы типографики     Шрифт               176    1200       
+2   История печати         Литера              240    1800       
+3   Дизайн книги           Абзац               208    900        
+4   Бумага и краска        Литера              144    1500       
+5   Редакторская практика  Фолиант             320    400        
+6   Технология переплёта   Книжная мастерская  96     2000       
+8   Редактура текста       Абзац               192    1300       
+9   Иллюстрация и вёрстка  Шрифт               224    800        
+10  Издательский процесс   Фолиант             288    1600       
+11  Цифровая полиграфия    Литера              256    1000       
+
+SELECT SUM(circulation) AS total_circulation,
+       AVG(pages) AS average_pages,
+       MAX(pages) AS max_pages,
+       MIN(pages) AS min_pages
+FROM books;
+total_circulation  average_pages  max_pages  min_pages
+-----------------  -------------  ---------  ---------
+12500              214.4          320        96       
+
+SELECT publisher, COUNT(*) AS book_count, SUM(circulation) AS total_circulation
+FROM books
+GROUP BY publisher
+ORDER BY publisher;
+publisher           book_count  total_circulation
+------------------  ----------  -----------------
+Абзац               2           2200             
+Книжная мастерская  1           2000             
+Литера              3           4300             
+Фолиант             2           2000             
+Шрифт               2           2000             
+
+Проверка итоговой базы данных.
+$ sqlite3 books.db "PRAGMA integrity_check;"
+ok
+
+$ wc -c books.db
+    8192 books.db
